@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Câu Đài Online</title>
+<meta name="theme-color" content="#0d1418">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Câu Đài">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>window.CAUDAI_TAI = { goc: "", nha: 1 };</script>
+<link rel="stylesheet" href="b/game.css">
+<style>
+body{margin:0;background:#0d1418;color:#fff;font-family:system-ui;overflow:hidden}
+#game{position:relative;width:100vw;height:100vh}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#cv3d{display:block;background:#0d2a3a}
+#cv{background:radial-gradient(circle at 50% 60%, #2a7a9a, #0d2a3a);cursor:pointer}
+.hud{position:absolute;z-index:10;background:rgba(0,0,0,.6);border-radius:10px;padding:8px 10px}
+#hud-tl{top:8px;left:8px}
+#hud-tr{top:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;max-width:60vw}
+#hud-bottom{bottom:8px;left:8px;right:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+button{background:#ffc940;border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+button.good{background:#5fc46a;color:#fff}
+.hidden{display:none!important}
+#overlay{position:absolute;inset:0;background:rgba(0,0,0,.7);z-index:50;display:flex;align-items:center;justify-content:center}
+#panel{background:#16222b;border-radius:14px;padding:20px;max-width:520px;width:92%}
+#fightbar{bottom:110px;left:50%;transform:translateX(-50%);width:min(520px,90vw)}
+.fb-track{height:14px;background:#333;border-radius:7px;overflow:hidden}
+#fb-fill{height:100%;background:#f2c14e}
+#toasts{position:absolute;top:100px;left:6px;z-index:99}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="cv3d"></canvas>
+  <canvas id="cv" width="856" height="1504"></canvas>
+  <div id="lbl3d"></div>
+
+  <div id="hud-tl" class="hud">
+    <div class="row"><b id="tg-clock">14:47</b> <span class="money">💰 <span id="tg-money">850</span>k</span> <span>💎 <span id="tg-gach-so">0</span></span></div>
+    <div class="row"><span id="h-clock">14:47</span> <span id="h-day">Thứ sáu · Ban ngày</span></div>
+    <div class="row"><span id="h-weather">🌦 Mưa phùn · 30°C</span> · <span id="h-wind">Gió 1.0 m/s</span></div>
+    <div class="row"><b id="h-ca">Chưa vào ca</b></div>
+    <div class="row">Rọng: <span id="h-keep">0 con · 0.00 kg</span></div>
+    <div class="row"><span id="h-sync">☁ Kẹo không ngọt · đã lưu</span></div>
+    <div class="row money">💰 <span id="h-money">850</span>k</div>
+    <div id="h-luck" class="row hidden"></div><div id="h-dv" class="row hidden"></div>
+  </div>
+
+  <div id="hud-tr" class="hud">
+    <button data-panel="pond">🎣 Chọn hồ</button>
+    <button data-panel="kygui">🏪 Ký gửi</button>
+    <button data-panel="quest">📋 Nhiệm vụ</button>
+    <button data-panel="shop">🛒 Cửa hàng</button>
+    <button id="btn-tui">🎒 Túi đồ</button>
+    <button data-panel="bxh">🏆 Xếp hạng</button>
+    <button data-panel="congdong">👥 Cộng đồng</button>
+  </div>
+
+  <div id="hud-bottom" class="hud">
+    <div class="gear">
+      <div><span>Cần</span> <b id="g-rod">Cần Xích Tước 6m3 8H</b> · <span>Dây</span> <b id="g-line">Trục 5.0 – thẻo 4.0</b></div>
+      <div><span>Lưỡi</span> <b id="g-hook">Lưỡi Isema số 3</b> · <span>Phao</span> <b id="g-float">Phao Thông Minh 4.0 · 3,0 g</b></div>
+    </div>
+    <div class="rigread">
+      <div><b id="g-rig">Cân 4 nấc · câu 3 nấc</b></div>
+      <div id="g-depth">Phao 2.87 m · đáy ổ 2.92 m</div>
+      <div id="g-bowls">Thẻo buộc sẵn: 12</div>
+    </div>
+    <button id="g-moi">🎣 Mồi câu · chậu còn 143 lần · xả 22</button>
+    <div class="adjust">
+      <button id="btn-map">🗺 Sơ đồ</button>
+      <button id="btn-setup">⚖ Cân phao</button>
+      <button id="btn-mix">🥣 Trộn mồi</button>
+      <button id="btn-xa">🎯 Kẹp xả</button>
+      <button id="btn-view">🎥 Góc nhìn</button>
+      <button id="btn-watch">👀 Xem hàng xóm</button>
+    </div>
+  </div>
+
+  <div id="fightbar" class="hud hidden">
+    <div class="fb-top"><span id="fb-phase"></span><span id="fb-warn"></span></div>
+    <div class="fb-track"><div id="fb-fill"></div></div>
+    <div class="fb-row"><span>Sức cá</span> <span id="fb-num">1.2/2.0 kg</span></div>
+    <div class="fb-hint" id="fb-hint"></div>
+  </div>
+
+  <div id="actions" class="hud">
+    <button id="a-net" class="hidden good">🥅 Vớt cá (E)</button>
+  </div>
+
+  <div id="status" class="hud">Chạm vào hồ để quăng cần - đợi phao tụt rồi bấm Vớt cá</div>
+  <div id="rotate-hint" class="hud">📱 Xoay ngang điện thoại để câu thoải mái hơn</div>
+  <div id="toasts"></div>
+
+  <div id="overlay" class="hidden">
+    <div id="panel">
+      <button id="panel-close">✕</button>
+      <div id="panel-body"><h2>🎣 Câu Đài Online</h2><p>Bản khung chạy trên GitHub Pages - không cần máy chủ.</p></div>
+    </div>
+  </div>
+
+  <div id="nut-zoom"><button data-z="mo">🔍</button></div>
+  <button id="btn-dao" class="hud hidden">🚶 Đi dạo</button>
+  <button id="btn-ngam" class="hud hidden">🔍 Ngắm chỗ ngồi</button>
+  <button id="btn-ketca" class="hud hidden">⏹ Kết thúc ca</button>
+  <button id="btn-nhap" class="hud hidden">🎣 Nhấp cần</button>
+</div>
+
+<script src="b/loi/wasm_exec.jss"></script>
+<script src="b/nap-go.jss"></script>
+<script src="b/game.jss"></script>
+<script src="b/loi/maychu.jss"></script>
+<script src="b/loi/anhvatpham.jss"></script>
+<script src="b/loi/phaosang.jss"></script>
+<script src="b/loi/hoso.jss"></script>
+<script src="b/loi/boto.jss"></script>
+</body>
+</html>
